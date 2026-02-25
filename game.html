@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>军事策略捉迷藏游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        /* 导航条样式 */
+        header {
+            background-color: #1a3a5f;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .nav-links a:hover {
+            color: #ffd700;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-buttons a {
+            background-color: #2e86ab;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .auth-buttons a:hover {
+            background-color: #1c6b8c;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .points {
+            background-color: #f39c12;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        /* 游戏主体样式 */
+        body {
+            background: linear-gradient(135deg, #0a2e5c 0%, #1a4f8c 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 0;
+        }
+        
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            padding: 20px 0 30px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* 游戏说明区域 */
+        .game-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .scenario, .payoff-matrix {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            color: #4da6ff;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .scenario-content p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        /* 支付矩阵表格样式 */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .matrix-table th, .matrix-table td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .matrix-table th {
+            background: rgba(0, 50, 100, 0.5);
+            font-weight: bold;
+        }
+        
+        .matrix-table td {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .a-army {
+            color: #4da6ff;
+            font-weight: bold;
+        }
+        
+        .b-army {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        /* 游戏控制区 */
+        .game-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .player-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .player-title {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+        
+        .player-a .player-title {
+            color: #4da6ff;
+        }
+        
+        .player-b .player-title {
+            color: #ff6b6b;
+        }
+        
+        .choice-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .choice-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0, 50, 100, 0.5);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .player-a .choice-btn {
+            border: 2px solid #4da6ff;
+        }
+        
+        .player-a .choice-btn:hover {
+            background: rgba(77, 166, 255, 0.2);
+        }
+        
+        .player-b .choice-btn {
+            border: 2px solid #ff6b6b;
+        }
+        
+        .player-b .choice-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+        
+        .choice-btn.selected {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+        }
+        
+        .choice-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .choice-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* 游戏状态和结果 */
+        .game-status {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .status-display {
+            text-align: center;
+        }
+        
+        .current-round {
+            font-size: 1.3rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        .result-display {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .result-title {
+            color: #4da6ff;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .result-details {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .score {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        /* 统计区域 */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-title {
+            color: #4da6ff;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        /* 控制按钮 */
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0, 50, 100, 0.5);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .confirm-btn {
+            background: rgba(46, 204, 113, 0.3);
+            border: 2px solid #2ecc71;
+        }
+        
+        .confirm-btn:hover {
+            background: rgba(46, 204, 113, 0.5);
+        }
+        
+        .reset-btn {
+            background: rgba(231, 76, 60, 0.3);
+            border: 2px solid #e74c3c;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(231, 76, 60, 0.5);
+        }
+        
+        /* 历史记录 */
+        .history {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 2fr 2fr;
+            gap: 10px;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-info, .game-controls, .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .choice-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .history-item {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航条 -->
+    <header>
+        <div class="nav-container">
+            <nav>
+                <div class="logo">博弈游戏平台</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="www.html">问卷调查</a></li>
+                    <li><a href="game.html">捉迷藏游戏</a></li>
+                    <li><a href="game2.html">匹配游戏</a></li>
+                </ul>
+                <div class="auth-buttons" id="authButtons">
+                    <a href="登录.html">登录</a>
+                </div>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <span id="usernameDisplay">用户</span>
+                    <span class="points" id="pointsDisplay">0 积分</span>
+                    <a href="#" onclick="logout()">退出</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 游戏内容 -->
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>军事策略捉迷藏游戏</h1>
+            <p class="subtitle">基于第二次世界大战太平洋战场真实军事决策的零和博弈游戏</p>
+        </div>
+        
+        <!-- 游戏说明区域 -->
+        <div class="game-info">
+            <div class="scenario">
+                <h2 class="section-title">🎮 游戏背景与规则</h2>
+                <div class="scenario-content">
+                    <p>1943年，太平洋战场。A军空军司令肯尼将军准备下达空袭B军舰队的命令，因为B军要派军舰增援在新几内亚被盟军攻击的陆军。</p>
+                    <p>B军可以选择沿新不列颠岛海域的南、北两条航线之一前往新几内亚。北航线气象多雨，视线不良；南航线天气晴朗。两条航线航程都需要四天。</p>
+                    <p>A军肯尼将军必须决定派侦察机去哪条航线侦察。B军舰队希望尽可能地躲避A空军的侦察机，A军希望找到B军舰队。</p>
+                    <p><strong>规则：</strong>双方玩家各自选择北线或南线，然后计算机计算得分。这是一个零和博弈游戏。</p>
+                </div>
+            </div>
+            
+            <div class="payoff-matrix">
+                <h2 class="section-title">📊 支付矩阵</h2>
+                <table class="matrix-table">
+                    <tr>
+                        <th rowspan="2" colspan="2"></th>
+                        <th colspan="2">B军舰队航线</th>
+                    </tr>
+                    <tr>
+                        <th>北线</th>
+                        <th>南线</th>
+                    </tr>
+                    <tr>
+                        <th rowspan="2">A军侦察机</th>
+                        <th>北线</th>
+                        <td><span class="a-army">3</span>, <span class="b-army">-3</span></td>
+                        <td><span class="a-army">3</span>, <span class="b-army">-3</span></td>
+                    </tr>
+                    <tr>
+                        <th>南线</th>
+                        <td><span class="a-army">2</span>, <span class="b-army">-2</span></td>
+                        <td><span class="a-army">4</span>, <span class="b-army">-4</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 游戏控制区 -->
+        <div class="game-controls">
+            <!-- A军玩家面板 -->
+            <div class="player-panel player-a">
+                <div class="player-title">🛫 A军 - 肯尼将军（侦察方）</div>
+                <p>请选择派遣侦察机的航线：</p>
+                <div class="choice-buttons">
+                    <button class="choice-btn" data-player="a" data-choice="north">
+                        <div class="choice-name">北线侦察</div>
+                        <div class="choice-desc">多雨，视线不良</div>
+                    </button>
+                    <button class="choice-btn" data-player="a" data-choice="south">
+                        <div class="choice-name">南线侦察</div>
+                        <div class="choice-desc">天气晴朗</div>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- B军玩家面板 -->
+            <div class="player-panel player-b">
+                <div class="player-title">🚢 B军 - 舰队司令（躲避方）</div>
+                <p>请选择舰队航行的航线：</p>
+                <div class="choice-buttons">
+                    <button class="choice-btn" data-player="b" data-choice="north">
+                        <div class="choice-name">北线航行</div>
+                        <div class="choice-desc">多雨，隐蔽性好</div>
+                    </button>
+                    <button class="choice-btn" data-player="b" data-choice="south">
+                        <div class="choice-name">南线航行</div>
+                        <div class="choice-desc">天气晴朗，易被发现</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏状态和结果 -->
+        <div class="game-status">
+            <div class="status-display">
+                <div class="current-round">第 <span id="round-number">1</span> 回合</div>
+                <p>双方请做出选择，然后点击"确认选择"按钮</p>
+                
+                <div class="result-display" id="result-display">
+                    <div class="result-title">🎯 本回合结果</div>
+                    <div class="result-details" id="result-details">等待结果计算...</div>
+                    <div class="score">得分: A军 <span id="a-score">0</span> : B军 <span id="b-score">0</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 控制按钮 -->
+        <div class="control-buttons">
+            <button class="control-btn confirm-btn" id="confirm-btn">
+                <span>✓</span> 确认选择
+            </button>
+            <button class="control-btn reset-btn" id="reset-btn">
+                <span>↺</span> 重置本回合
+            </button>
+        </div>
+        
+        <!-- 统计区域 -->
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-title">A军总得分</div>
+                <div class="stat-value" id="a-total-score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">B军总得分</div>
+                <div class="stat-value" id="b-total-score">0</div>
+            </div>
+        </div>
+        
+        <!-- 历史记录 -->
+        <div class="history">
+            <h2 class="section-title">📋 游戏历史记录</h2>
+            <div class="history-list" id="history-list">
+                <!-- 历史记录将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导航条功能
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('usernameDisplay').textContent = currentUser.username;
+                document.getElementById('pointsDisplay').textContent = currentUser.points + ' 积分';
+            } else {
+                document.getElementById('authButtons').style.display = 'flex';
+                document.getElementById('userInfo').style.display = 'none';
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            alert('已退出登录！');
+            return false;
+        }
+        
+        // 游戏状态
+        let gameState = {
+            round: 1,
+            aChoice: null,
+            bChoice: null,
+            aTotalScore: 0,
+            bTotalScore: 0,
+            history: []
+        };
+
+        // 支付矩阵
+        const payoffMatrix = {
+            "north-north": { a: 3, b: -3, description: "A军侦察北线，B军航行北线：轰炸效果3天" },
+            "north-south": { a: 3, b: -3, description: "A军侦察北线，B军航行南线：轰炸效果3天" },
+            "south-north": { a: 2, b: -2, description: "A军侦察南线，B军航行北线：轰炸效果2天" },
+            "south-south": { a: 4, b: -4, description: "A军侦察南线，B军航行南线：轰炸效果4天" }
+        };
+
+        // 获取DOM元素
+        const choiceButtons = document.querySelectorAll('.choice-btn');
+        const confirmBtn = document.getElementById('confirm-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultDisplay = document.getElementById('result-display');
+        const resultDetails = document.getElementById('result-details');
+        const aScoreElement = document.getElementById('a-score');
+        const bScoreElement = document.getElementById('b-score');
+        const aTotalScoreElement = document.getElementById('a-total-score');
+        const bTotalScoreElement = document.getElementById('b-total-score');
+        const roundNumberElement = document.getElementById('round-number');
+        const historyList = document.getElementById('history-list');
+
+        // 初始化游戏
+        function initGame() {
+            // 加载保存的游戏状态
+            const savedState = localStorage.getItem('hideAndSeekGameState');
+            if (savedState) {
+                gameState = JSON.parse(savedState);
+                updateUI();
+            }
+            
+            // 更新回合显示
+            updateRound();
+            
+            // 更新导航条状态
+            updateAuthUI();
+        }
+
+        // 选择航线
+        choiceButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const player = this.dataset.player;
+                const choice = this.dataset.choice;
+                
+                // 清除同组其他按钮的选中状态
+                document.querySelectorAll(`.choice-btn[data-player="${player}"]`).forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                // 选中当前按钮
+                this.classList.add('selected');
+                
+                // 保存选择
+                if (player === 'a') {
+                    gameState.aChoice = choice;
+                } else {
+                    gameState.bChoice = choice;
+                }
+                
+                // 检查是否双方都已选择
+                checkChoices();
+            });
+        });
+
+        // 检查双方是否都已做出选择
+        function checkChoices() {
+            if (gameState.aChoice && gameState.bChoice) {
+                confirmBtn.disabled = false;
+            } else {
+                confirmBtn.disabled = true;
+            }
+        }
+
+        // 确认选择并计算结果
+        confirmBtn.addEventListener('click', function() {
+            if (!gameState.aChoice || !gameState.bChoice) {
+                alert('请双方都做出选择！');
+                return;
+            }
+            
+            // 计算得分
+            const resultKey = `${gameState.aChoice}-${gameState.bChoice}`;
+            const result = payoffMatrix[resultKey];
+            
+            // 更新得分
+            gameState.aTotalScore += result.a;
+            gameState.bTotalScore += result.b;
+            
+            // 显示结果
+            showResult(result);
+            
+            // 添加到历史记录
+            addToHistory(result);
+            
+            // 重置本回合选择
+            resetChoices();
+            
+            // 进入下一回合
+            gameState.round++;
+            updateRound();
+            
+            // 保存游戏状态
+            saveGameState();
+        });
+
+        // 显示结果
+        function showResult(result) {
+            resultDisplay.style.display = 'block';
+            resultDetails.textContent = result.description;
+            aScoreElement.textContent = result.a;
+            bScoreElement.textContent = result.b;
+            aTotalScoreElement.textContent = gameState.aTotalScore;
+            bTotalScoreElement.textContent = gameState.bTotalScore;
+        }
+
+        // 添加到历史记录
+        function addToHistory(result) {
+            const historyItem = {
+                round: gameState.round,
+                aChoice: gameState.aChoice === 'north' ? '北线' : '南线',
+                bChoice: gameState.bChoice === 'north' ? '北线' : '南线',
+                aScore: result.a,
+                bScore: result.b,
+                description: result.description
+            };
+            
+            gameState.history.unshift(historyItem);
+            
+            // 更新历史记录显示
+            updateHistory();
+        }
+
+        // 更新历史记录显示
+        function updateHistory() {
+            historyList.innerHTML = '';
+            
+            // 只显示最近10条记录
+            const recentHistory = gameState.history.slice(0, 10);
+            
+            recentHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div><strong>第${item.round}回合</strong></div>
+                    <div>A军: ${item.aChoice}</div>
+                    <div>B军: ${item.bChoice}</div>
+                    <div>得分: ${item.aScore}:${item.bScore}</div>
+                    <div>${item.description}</div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // 重置本回合选择
+        function resetChoices() {
+            // 清除选择
+            gameState.aChoice = null;
+            gameState.bChoice = null;
+            
+            // 清除按钮选中状态
+            document.querySelectorAll('.choice-btn.selected').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // 禁用确认按钮
+            confirmBtn.disabled = true;
+        }
+
+        // 重置整个游戏
+        resetBtn.addEventListener('click', function() {
+            if (confirm('确定要重置本回合选择吗？')) {
+                resetChoices();
+                resultDisplay.style.display = 'none';
+            }
+        });
+
+        // 更新回合显示
+        function updateRound() {
+            roundNumberElement.textContent = gameState.round;
+        }
+
+        // 更新UI
+        function updateUI() {
+            aTotalScoreElement.textContent = gameState.aTotalScore;
+            bTotalScoreElement.textContent = gameState.bTotalScore;
+            roundNumberElement.textContent = gameState.round;
+            updateHistory();
+        }
+
+        // 保存游戏状态
+        function saveGameState() {
+            localStorage.setItem('hideAndSeekGameState', JSON.stringify(gameState));
+        }
+
+        // 页面加载时初始化游戏
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // 添加键盘快捷键支持
+        document.addEventListener('keydown', function(event) {
+            // 1: A军北线, 2: A军南线
+            // 7: B军北线, 8: B军南线
+            // 空格: 确认选择
+            switch(event.key) {
+                case '1':
+                    document.querySelector('.choice-btn[data-player="a"][data-choice="north"]').click();
+                    break;
+                case '2':
+                    document.querySelector('.choice-btn[data-player="a"][data-choice="south"]').click();
+                    break;
+                case '7':
+                    document.querySelector('.choice-btn[data-player="b"][data-choice="north"]').click();
+                    break;
+                case '8':
+                    document.querySelector('.choice-btn[data-player="b"][data-choice="south"]').click();
+                    break;
+                case ' ':
+                case 'Enter':
+                    if (!confirmBtn.disabled) {
+                        confirmBtn.click();
+                    }
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

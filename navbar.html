@@ -1,0 +1,160 @@
+<!-- navbar.html -->
+<header>
+    <div class="container">
+        <nav>
+            <div class="logo">博弈游戏平台</div>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="www.html">问卷调查</a></li>
+                <li><a href="game.html">捉迷藏游戏</a></li>
+                <li><a href="game2.html">匹配游戏</a></li>
+            </ul>
+            <div class="auth-buttons" id="authButtons">
+                <a href="admin.html">登录</a>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="usernameDisplay">用户</span>
+                <span class="points" id="pointsDisplay">0 积分</span>
+                <a href="#" onclick="logout()">退出</a>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<style>
+    header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 1rem 0;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #3498db;
+    }
+    
+    .nav-links {
+        display: flex;
+        list-style: none;
+    }
+    
+    .nav-links li {
+        margin-left: 1.5rem;
+    }
+    
+    .nav-links a {
+        color: white;
+        text-decoration: none;
+        transition: color 0.3s;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+    
+    .nav-links a:hover {
+        color: #3498db;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .auth-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .auth-buttons a {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .auth-buttons a:hover {
+        background-color: #2980b9;
+    }
+    
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .points {
+        background-color: #f39c12;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+    
+    @media (max-width: 768px) {
+        .nav-links {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .auth-buttons {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+</style>
+
+<script>
+    // 导航条相关的JavaScript功能
+    function loadNavbar() {
+        // 确保导航条功能正常
+        updateAuthUI();
+    }
+    
+    // 用户数据存储
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    
+    // 更新认证UI
+    function updateAuthUI() {
+        if (currentUser) {
+            document.getElementById('authButtons').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('usernameDisplay').textContent = currentUser.username;
+            document.getElementById('pointsDisplay').textContent = currentUser.points + ' 积分';
+        } else {
+            document.getElementById('authButtons').style.display = 'flex';
+            document.getElementById('userInfo').style.display = 'none';
+        }
+    }
+    
+    // 退出登录
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        updateAuthUI();
+        alert('已退出登录！');
+        return false; // 阻止链接默认行为
+    }
+    
+    // 页面加载完成后初始化导航条
+    document.addEventListener('DOMContentLoaded', function() {
+        loadNavbar();
+    });
+</script>

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交互惠反应量表(SRRS) - 博弈游戏平台</title>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        /* 导航条样式 - 与游戏平台保持一致 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        /* 导航条样式 */
+        header {
+            background-color: #1a3a5f;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .nav-links a:hover {
+            color: #ffd700;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-buttons a {
+            background-color: #2e86ab;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .auth-buttons a:hover {
+            background-color: #1c6b8c;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .points {
+            background-color: #f39c12;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        /* 量表主体样式 */
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 0;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4a90e2;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: #3498db;
+            font-size: 18px;
+            margin: 20px 0 15px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .question {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .btn-submit {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto 0;
+        }
+        
+        .btn-export {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            width: 0%;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .main-container {
+                padding: 15px;
+            }
+            
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .btn-export {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航条 -->
+    <header>
+        <div class="nav-container">
+            <nav>
+                <div class="logo">博弈游戏平台</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="www.html">问卷调查</a></li>
+                    <li><a href="game.html">捉迷藏游戏</a></li>
+                    <li><a href="game2.html">匹配游戏</a></li>
+                </ul>
+                <div class="auth-buttons" id="authButtons">
+                    <a href="登录.html">登录</a>
+                </div>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <span id="usernameDisplay">用户</span>
+                    <span class="points" id="pointsDisplay">0 积分</span>
+                    <a href="#" onclick="logout()">退出</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 量表内容 -->
+    <div class="main-container">
+        <div class="page-header">
+            <h1>社交互惠反应量表(SRRS)</h1>
+            <p>儿童社交能力评估量表 - 家长版</p>
+        </div>
+        
+        <section>
+            <h2>基本信息填写</h2>
+            
+            <div class="form-group">
+                <label for="childName">1. 小朋友姓名:</label>
+                <input type="text" id="childName" name="childName">
+            </div>
+            
+            <div class="form-group">
+                <label>2. 孩子的性别:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="genderMale" name="gender" value="男">
+                        <label for="genderMale">男</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="genderFemale" name="gender" value="女">
+                        <label for="genderFemale">女</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>3. 您孩子的年龄段:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="age2-4" name="ageGroup" value="2-4">
+                        <label for="age2-4">2~4岁</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age5-7" name="ageGroup" value="5-7">
+                        <label for="age5-7">5~7岁</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age8-10" name="ageGroup" value="8-10">
+                        <label for="age8-10">8~10岁</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age11-15" name="ageGroup" value="11-15">
+                        <label for="age11-15">11~15岁</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>4. 填表人与小朋友的关系:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="relationParent" name="relation" value="父母">
+                        <label for="relationParent">父母</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="relationGrandparent" name="relation" value="祖父母">
+                        <label for="relationGrandparent">祖父母</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="relationRelative" name="relation" value="亲戚">
+                        <label for="relationRelative">亲戚</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="instructions">
+            <h2>填写说明:</h2>
+            <p>1. 请父母或者长期与孩子生活在一起并且熟悉孩子的其他成人来评估孩子</p>
+            <p>2. 请尽量完成每一道题(共有22题)。</p>
+            <p>3. 计分方式:根据孩子近期现作为评量标准，在程度量栏"1-没有""2-有时"，"3-经常"，"4-总是"中圈出最能表现儿童行为的选项。</p>
+            <p>感谢您的参与！</p>
+        </div>
+        
+        <div class="progress-text">填写进度: <span id="progressPercent">0%</span></div>
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        
+        <section>
+            <h2>量表题目</h2>
+            
+            <!-- 题目1 -->
+            <div class="question">
+                <div class="question-text">1. 与别人互动时表现得很自信。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q1_1" name="q1" value="1">
+                        <label for="q1_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_2" name="q1" value="2">
+                        <label for="q1_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_3" name="q1" value="3">
+                        <label for="q1_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_4" name="q1" value="4">
+                        <label for="q1_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目2 -->
+            <div class="question">
+                <div class="question-text">2. 被别人利用不能意识。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q2_1" name="q2" value="1">
+                        <label for="q2_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_2" name="q2" value="2">
+                        <label for="q2_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_3" name="q2" value="3">
+                        <label for="q2_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_4" name="q2" value="4">
+                        <label for="q2_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目3 -->
+            <div class="question">
+                <div class="question-text">3. 能察觉到别人的想法和感觉。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q3_1" name="q3" value="1">
+                        <label for="q3_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_2" name="q3" value="2">
+                        <label for="q3_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_3" name="q3" value="3">
+                        <label for="q3_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_4" name="q3" value="4">
+                        <label for="q3_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目4 -->
+            <div class="question">
+                <div class="question-text">4. 非常有自信。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q4_1" name="q4" value="1">
+                        <label for="q4_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_2" name="q4" value="2">
+                        <label for="q4_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_3" name="q4" value="3">
+                        <label for="q4_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_4" name="q4" value="4">
+                        <label for="q4_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目5 -->
+            <div class="question">
+                <div class="question-text">5. 与同伴交谈时显得难以沟通(例如在交谈时不懂得轮流说话)。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q5_1" name="q5" value="1">
+                        <label for="q5_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_2" name="q5" value="2">
+                        <label for="q5_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_3" name="q5" value="3">
+                        <label for="q5_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_4" name="q5" value="4">
+                        <label for="q5_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目6 -->
+            <div class="question">
+                <div class="question-text">6. 不能很好地与他人进行合作，配合。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q6_1" name="q6" value="1">
+                        <label for="q6_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_2" name="q6" value="2">
+                        <label for="q6_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_3" name="q6" value="3">
+                        <label for="q6_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_4" name="q6" value="4">
+                        <label for="q6_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目7 -->
+            <div class="question">
+                <div class="question-text">7. 能意识到事情的不公平。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q7_1" name="q7" value="1">
+                        <label for="q7_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_2" name="q7" value="2">
+                        <label for="q7_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_3" name="q7" value="3">
+                        <label for="q7_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_4" name="q7" value="4">
+                        <label for="q7_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目8 -->
+            <div class="question">
+                <div class="question-text">8. 即使自己很努力，但是也很难与别人做朋友。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q8_1" name="q8" value="1">
+                        <label for="q8_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_2" name="q8" value="2">
+                        <label for="q8_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_3" name="q8" value="3">
+                        <label for="q8_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_4" name="q8" value="4">
+                        <label for="q8_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目9 -->
+            <div class="question">
+                <div class="question-text">9. 在谈话中想理解别人的意思时受挫。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q9_1" name="q9" value="1">
+                        <label for="q9_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_2" name="q9" value="2">
+                        <label for="q9_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_3" name="q9" value="3">
+                        <label for="q9_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_4" name="q9" value="4">
+                        <label for="q9_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目10 -->
+            <div class="question">
+                <div class="question-text">10. 除非叫他去，否则不主动参加集体活动。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q10_1" name="q10" value="1">
+                        <label for="q10_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_2" name="q10" value="2">
+                        <label for="q10_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_3" name="q10" value="3">
+                        <label for="q10_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_4" name="q10" value="4">
+                        <label for="q10_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目11 -->
+            <div class="question">
+                <div class="question-text">11. 较之其他儿童，他(她)很难接受常规的改变。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q11_1" name="q11" value="1">
+                        <label for="q11_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_2" name="q11" value="2">
+                        <label for="q11_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_3" name="q11" value="3">
+                        <label for="q11_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_4" name="q11" value="4">
+                        <label for="q11_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目12 -->
+            <div class="question">
+                <div class="question-text">12. 不介意与别人不同步或与别人不同调。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q12_1" name="q12" value="1">
+                        <label for="q12_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_2" name="q12" value="2">
+                        <label for="q12_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_3" name="q12" value="3">
+                        <label for="q12_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_4" name="q12" value="4">
+                        <label for="q12_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目13 -->
+            <div class="question">
+                <div class="question-text">13. 当别人伤心时能主动安慰别人。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q13_1" name="q13" value="1">
+                        <label for="q13_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_2" name="q13" value="2">
+                        <label for="q13_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_3" name="q13" value="3">
+                        <label for="q13_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_4" name="q13" value="4">
+                        <label for="q13_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目14 -->
+            <div class="question">
+                <div class="question-text">14. 不主动与同伴或成人开始社会交往。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q14_1" name="q14" value="1">
+                        <label for="q14_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_2" name="q14" value="2">
+                        <label for="q14_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_3" name="q14" value="3">
+                        <label for="q14_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_4" name="q14" value="4">
+                        <label for="q14_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目15 -->
+            <div class="question">
+                <div class="question-text">15. 他(她)一旦开始想一件事就会一直坚持想下去。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q15_1" name="q15" value="1">
+                        <label for="q15_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_2" name="q15" value="2">
+                        <label for="q15_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_3" name="q15" value="3">
+                        <label for="q15_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_4" name="q15" value="4">
+                        <label for="q15_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目16 -->
+            <div class="question">
+                <div class="question-text">16. 逃避想亲近他(她)的人。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q16_1" name="q16" value="1">
+                        <label for="q16_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_2" name="q16" value="2">
+                        <label for="q16_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_3" name="q16" value="3">
+                        <label for="q16_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_4" name="q16" value="4">
+                        <label for="q16_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目17 -->
+            <div class="question">
+                <div class="question-text">17. 不能理解事件的互相关系(例如因果关系)。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q17_1" name="q17" value="1">
+                        <label for="q17_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_2" name="q17" value="2">
+                        <label for="q17_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_3" name="q17" value="3">
+                        <label for="q17_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_4" name="q17" value="4">
+                        <label for="q17_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目18 -->
+            <div class="question">
+                <div class="question-text">18. 会察觉自己正在大声谈话或制造了噪音。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q18_1" name="q18" value="1">
+                        <label for="q18_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_2" name="q18" value="2">
+                        <label for="q18_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_3" name="q18" value="3">
+                        <label for="q18_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_4" name="q18" value="4">
+                        <label for="q18_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目19 -->
+            <div class="question">
+                <div class="question-text">19. 能意识到自己太靠近别人或侵犯了别人的空间。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q19_1" name="q19" value="1">
+                        <label for="q19_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_2" name="q19" value="2">
+                        <label for="q19_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_3" name="q19" value="3">
+                        <label for="q19_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_4" name="q19" value="4">
+                        <label for="q19_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目20 -->
+            <div class="question">
+                <div class="question-text">20. 会走到两个正在谈话的人中间。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q20_1" name="q20" value="1">
+                        <label for="q20_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_2" name="q20" value="2">
+                        <label for="q20_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_3" name="q20" value="3">
+                        <label for="q20_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_4" name="q20" value="4">
+                        <label for="q20_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目21 -->
+            <div class="question">
+                <div class="question-text">21. 感情淡漠，不表达自己的感受。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q21_1" name="q21" value="1">
+                        <label for="q21_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q21_2" name="q21" value="2">
+                        <label for="q21_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q21_3" name="q21" value="3">
+                        <label for="q21_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q21_4" name="q21" value="4">
+                        <label for="q21_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 题目22 -->
+            <div class="question">
+                <div class="question-text">22. 固执，要改变他(她)的想法很难。</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q22_1" name="q22" value="1">
+                        <label for="q22_1">1-没有</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q22_2" name="q22" value="2">
+                        <label for="q22_2">2-有时</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q22_3" name="q22" value="3">
+                        <label for="q22_3">3-经常</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q22_4" name="q22" value="4">
+                        <label for="q22_4">4-总是</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-submit" id="submitBtn">提交量表</button>
+                <button class="btn-export" id="exportBtn">导出到Excel</button>
+            </div>
+        </section>
+        
+        <footer>
+            <p>感谢您的回答！您的反馈对我们非常重要。</p>
+        </footer>
+    </div>
+
+    <script>
+        // 导航条功能
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('usernameDisplay').textContent = currentUser.username;
+                document.getElementById('pointsDisplay').textContent = currentUser.points + ' 积分';
+            } else {
+                document.getElementById('authButtons').style.display = 'flex';
+                document.getElementById('userInfo').style.display = 'none';
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            alert('已退出登录！');
+            return false;
+        }
+        
+        // 量表功能
+        // 更新进度条
+        function updateProgress() {
+            let answered = 0;
+            const totalQuestions = 22;
+            
+            // 检查基本信息
+            if(document.getElementById('childName').value) answered++;
+            if(document.querySelector('input[name="gender"]:checked')) answered++;
+            if(document.querySelector('input[name="ageGroup"]:checked')) answered++;
+            if(document.querySelector('input[name="relation"]:checked')) answered++;
+            
+            // 检查题目
+            for(let i = 1; i <= totalQuestions; i++) {
+                if(document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+            }
+            
+            const totalItems = 4 + totalQuestions;
+            const percent = Math.round((answered / totalItems) * 100);
+            
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = percent + '%';
+            
+            // 保存进度到本地存储
+            saveProgressToLocalStorage();
+        }
+        
+        // 保存进度到本地存储
+        function saveProgressToLocalStorage() {
+            const progressData = {
+                childName: document.getElementById('childName').value,
+                gender: document.querySelector('input[name="gender"]:checked')?.value,
+                ageGroup: document.querySelector('input[name="ageGroup"]:checked')?.value,
+                relation: document.querySelector('input[name="relation"]:checked')?.value,
+                answers: {}
+            };
+            
+            // 收集题目答案
+            for(let i = 1; i <= 22; i++) {
+                progressData.answers[`q${i}`] = document.querySelector(`input[name="q${i}"]:checked`)?.value;
+            }
+            
+            localStorage.setItem('srrsProgress', JSON.stringify(progressData));
+        }
+        
+        // 从本地存储加载进度
+        function loadProgressFromLocalStorage() {
+            const savedProgress = localStorage.getItem('srrsProgress');
+            if (savedProgress) {
+                const progressData = JSON.parse(savedProgress);
+                
+                // 恢复基本信息
+                if (progressData.childName) {
+                    document.getElementById('childName').value = progressData.childName;
+                }
+                
+                if (progressData.gender) {
+                    document.querySelector(`input[name="gender"][value="${progressData.gender}"]`).checked = true;
+                }
+                
+                if (progressData.ageGroup) {
+                    document.querySelector(`input[name="ageGroup"][value="${progressData.ageGroup}"]`).checked = true;
+                }
+                
+                if (progressData.relation) {
+                    document.querySelector(`input[name="relation"][value="${progressData.relation}"]`).checked = true;
+                }
+                
+                // 恢复题目答案
+                for(let i = 1; i <= 22; i++) {
+                    const answer = progressData.answers[`q${i}`];
+                    if (answer) {
+                        document.querySelector(`input[name="q${i}"][value="${answer}"]`).checked = true;
+                    }
+                }
+                
+                // 更新进度条
+                setTimeout(updateProgress, 100);
+            }
+        }
+        
+        // 提交表单
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            // 验证逻辑
+            let isValid = true;
+            const childName = document.getElementById('childName').value;
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const ageGroup = document.querySelector('input[name="ageGroup"]:checked');
+            const relation = document.querySelector('input[name="relation"]:checked');
+            
+            if(!childName || !gender || !ageGroup || !relation) {
+                alert('请填写完整的基本信息');
+                isValid = false;
+            }
+            
+            // 检查所有题目是否已回答
+            let unansweredQuestions = [];
+            for(let i = 1; i <= 22; i++) {
+                if(!document.querySelector(`input[name="q${i}"]:checked`)) {
+                    unansweredQuestions.push(i);
+                }
+            }
+            
+            if(unansweredQuestions.length > 0) {
+                alert(`请回答以下题目：${unansweredQuestions.join(', ')}`);
+                isValid = false;
+            }
+            
+            if(isValid) {
+                // 计算总分
+                let totalScore = 0;
+                for(let i = 1; i <= 22; i++) {
+                    const answer = document.querySelector(`input[name="q${i}"]:checked`).value;
+                    totalScore += parseInt(answer);
+                }
+                
+                // 计算平均分
+                const averageScore = (totalScore / 22).toFixed(2);
+                
+                // 显示结果
+                alert(`量表提交成功！\n\n总分：${totalScore}/88\n平均分：${averageScore}\n\n感谢您的参与！`);
+                
+                // 保存提交记录
+                saveSubmissionRecord(totalScore, averageScore);
+                
+                // 更新用户积分（如果已登录）
+                updateUserPoints();
+            }
+        });
+        
+        // 保存提交记录
+        function saveSubmissionRecord(totalScore, averageScore) {
+            const submission = {
+                childName: document.getElementById('childName').value,
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                ageGroup: document.querySelector('input[name="ageGroup"]:checked').value,
+                relation: document.querySelector('input[name="relation"]:checked').value,
+                totalScore: totalScore,
+                averageScore: averageScore,
+                date: new Date().toISOString()
+            };
+            
+            // 保存到本地存储
+            let submissions = JSON.parse(localStorage.getItem('srrsSubmissions')) || [];
+            submissions.push(submission);
+            localStorage.setItem('srrsSubmissions', JSON.stringify(submissions));
+            
+            // 清空进度
+            localStorage.removeItem('srrsProgress');
+        }
+        
+        // 更新用户积分
+        function updateUserPoints() {
+            if (currentUser) {
+                // 增加积分
+                currentUser.points = (currentUser.points || 0) + 5;
+                
+                // 保存回本地存储
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // 更新用户列表中的用户数据
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+                
+                // 更新导航条积分显示
+                updateAuthUI();
+            }
+        }
+        
+        // 导出到Excel
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            const formData = {
+                childName: document.getElementById('childName').value || '未填写',
+                gender: document.querySelector('input[name="gender"]:checked')?.value || '未选择',
+                ageGroup: document.querySelector('input[name="ageGroup"]:checked')?.value || '未选择',
+                relation: document.querySelector('input[name="relation"]:checked')?.value || '未选择',
+                answers: {},
+                date: new Date().toLocaleString()
+            };
+            
+            // 收集题目答案
+            for(let i = 1; i <= 22; i++) {
+                formData.answers[`题目${i}`] = document.querySelector(`input[name="q${i}"]:checked`)?.value || '未回答';
+            }
+            
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            
+            // 创建工作表数据
+            const wsData = [
+                ['社交互惠反应量表(SRRS) - 结果报告'],
+                ['基本信息', '值'],
+                ['小朋友姓名', formData.childName],
+                ['性别', formData.gender],
+                ['年龄段', formData.ageGroup],
+                ['填表人关系', formData.relation],
+                ['填写时间', formData.date],
+                [],
+                ['题目编号', '题目内容', '得分']
+            ];
+            
+            // 添加题目得分
+            const questions = [
+                '与别人互动时表现得很自信。',
+                '被别人利用不能意识。',
+                '能察觉到别人的想法和感觉。',
+                '非常有自信。',
+                '与同伴交谈时显得难以沟通(例如在交谈时不懂得轮流说话)。',
+                '不能很好地与他人进行合作，配合。',
+                '能意识到事情的不公平。',
+                '即使自己很努力，但是也很难与别人做朋友。',
+                '在谈话中想理解别人的意思时受挫。',
+                '除非叫他去，否则不主动参加集体活动。',
+                '较之其他儿童，他(她)很难接受常规的改变。',
+                '不介意与别人不同步或与别人不同调。',
+                '当别人伤心时能主动安慰别人。',
+                '不主动与同伴或成人开始社会交往。',
+                '他(她)一旦开始想一件事就会一直坚持想下去。',
+                '逃避想亲近他(她)的人。',
+                '不能理解事件的互相关系(例如因果关系)。',
+                '会察觉自己正在大声谈话或制造了噪音。',
+                '能意识到自己太靠近别人或侵犯了别人的空间。',
+                '会走到两个正在谈话的人中间。',
+                '感情淡漠，不表达自己的感受。',
+                '固执，要改变他(她)的想法很难。'
+            ];
+            
+            for(let i = 0; i < 22; i++) {
+                wsData.push([`题目${i+1}`, questions[i], formData.answers[`题目${i+1}`]]);
+            }
+            
+            // 计算总分
+            let totalScore = 0;
+            for(let i = 1; i <= 22; i++) {
+                const score = parseInt(formData.answers[`题目${i}`]) || 0;
+                totalScore += score;
+            }
+            
+            wsData.push([], ['统计信息', '', '']);
+            wsData.push(['总分', '', totalScore]);
+            wsData.push(['平均分', '', (totalScore / 22).toFixed(2)]);
+            
+            // 创建工作表
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            
+            // 设置列宽
+            ws['!cols'] = [
+                {wch: 10}, // 题目编号列宽
+                {wch: 50}, // 题目内容列宽
+                {wch: 8}   // 得分列宽
+            ];
+            
+            // 添加工作表到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, "SRRS结果");
+            
+            // 导出Excel文件
+            const fileName = `SRRS_${formData.childName || '匿名'}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        });
+        
+        // 为所有输入添加事件监听
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', updateProgress);
+        });
+        
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            // 初始化导航条
+            updateAuthUI();
+            
+            // 加载保存的进度
+            loadProgressFromLocalStorage();
+            
+            // 初始化进度条
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

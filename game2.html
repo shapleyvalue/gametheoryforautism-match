@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>稳定婚姻匹配游戏</title>
+    <style>
+        /* 导航条样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        /* 导航条样式 */
+        header {
+            background-color: #1a3a5f;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .nav-links a:hover {
+            color: #ffd700;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-buttons a {
+            background-color: #2e86ab;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .auth-buttons a:hover {
+            background-color: #1c6b8c;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .points {
+            background-color: #f39c12;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .game-header {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+        }
+        
+        h2 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .input-section, .result-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eaeaea;
+        }
+        
+        .preference-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .preference-table th, .preference-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .preference-table th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .preference-table select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            background: #6a11cb;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5a0db5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .matching-pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .matching-pair span:nth-child(2) {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .step-by-step {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .step {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #6a11cb;
+        }
+        
+        .step.active {
+            background: #e6f0ff;
+            border-left-color: #2575fc;
+        }
+        
+        .person {
+            display: inline-block;
+            padding: 5px 12px;
+            margin: 0 5px;
+            background: #6a11cb;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .male {
+            background: #2575fc;
+        }
+        
+        .female {
+            background: #ff6b6b;
+        }
+        
+        .input-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .input-controls input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 60px;
+        }
+        
+        .input-controls label {
+            font-weight: bold;
+        }
+        
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .game-instructions {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航条 -->
+    <header>
+        <div class="nav-container">
+            <nav>
+                <div class="logo">博弈游戏平台</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="www.html">问卷调查</a></li>
+                    <li><a href="game.html">捉迷藏游戏</a></li>
+                    <li><a href="game2.html">匹配游戏</a></li>
+                </ul>
+                <div class="auth-buttons" id="authButtons">
+                    <a href="登录.html">登录</a>
+                </div>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <span id="usernameDisplay">用户</span>
+                    <span class="points" id="pointsDisplay">0 积分</span>
+                    <a href="#" onclick="logout()">退出</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 游戏内容 -->
+    <div class="main-container">
+        <div class="game-header">
+            <h1>稳定婚姻匹配游戏</h1>
+            <p class="subtitle">基于Gale-Shapley算法的匹配系统</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>游戏说明</h2>
+                <p>稳定婚姻问题是一个经典的匹配问题，由David Gale和Lloyd Shapley在1962年提出。这个算法旨在为两组数量相等的个体（如男性和女性）找到稳定的配对。</p>
+                <p>在这个游戏中，您可以输入男性和女性的偏好列表，然后运行Gale-Shapley算法来找到稳定的配对结果。稳定配对意味着不存在一对男女，他们彼此更喜欢对方胜过自己当前的伴侣。</p>
+                
+                <div class="game-instructions">
+                    <p><strong>游戏玩法：</strong></p>
+                    <ol>
+                        <li>设置配对数量（2-10对）</li>
+                        <li>为每个男性和女性设置偏好顺序</li>
+                        <li>点击"运行算法"查看匹配结果</li>
+                        <li>查看算法执行步骤了解匹配过程</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <div class="input-section">
+                    <h2>输入偏好列表</h2>
+                    
+                    <div class="info-box">
+                        <p><strong>提示：</strong>请为每个男性和女性选择偏好顺序（从最喜欢到最不喜欢）。每个选择不能重复。</p>
+                    </div>
+                    
+                    <div class="input-controls">
+                        <label for="num-pairs">配对数量：</label>
+                        <input type="number" id="num-pairs" min="2" max="10" value="5">
+                        <button id="generate-btn">生成表格</button>
+                        <button id="random-btn">随机生成</button>
+                    </div>
+                    
+                    <div id="preference-tables">
+                        <!-- 偏好表格将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="run-algorithm">运行算法</button>
+                        <button id="reset-btn">重置</button>
+                        <button id="clear-btn">清空</button>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h2>匹配结果</h2>
+                    <div id="result-display">
+                        <p>运行算法后，结果将显示在这里。</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <p><strong>匹配结果说明：</strong>每个配对表示在该算法下找到的稳定匹配。稳定意味着不存在一对男女，他们彼此更喜欢对方胜过自己当前的伴侣。</p>
+                    </div>
+                    
+                    <h3>算法步骤</h3>
+                    <div class="step-by-step" id="step-by-step">
+                        <p>算法步骤将在这里显示。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>算法原理</h2>
+                <p>Gale-Shapley算法（也称为延迟接受算法）的工作原理如下：</p>
+                <ol>
+                    <li>每个男性按照自己的偏好列表向女性求婚</li>
+                    <li>每个女性在收到求婚时，会暂时接受她最喜欢的男性，拒绝其他人</li>
+                    <li>被拒绝的男性继续向列表中的下一个女性求婚</li>
+                    <li>这个过程重复进行，直到所有男性都配对成功</li>
+                </ol>
+                <p>这个算法保证会找到稳定的配对，并且对求婚方（在这个例子中是男性）是最优的。</p>
+                
+                <div class="info-box">
+                    <p><strong>算法特点：</strong></p>
+                    <ul>
+                        <li>保证找到稳定匹配</li>
+                        <li>算法复杂度为O(n²)，其中n是参与者的数量</li>
+                        <li>对求婚方（男性）是最优的</li>
+                        <li>对接受方（女性）是最差的</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导航条功能
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('usernameDisplay').textContent = currentUser.username;
+                document.getElementById('pointsDisplay').textContent = currentUser.points + ' 积分';
+            } else {
+                document.getElementById('authButtons').style.display = 'flex';
+                document.getElementById('userInfo').style.display = 'none';
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            alert('已退出登录！');
+            return false;
+        }
+        
+        // 游戏功能
+        // 初始化变量
+        let numPairs = 5;
+        let males = [];
+        let females = [];
+        let malePreferences = {};
+        let femalePreferences = {};
+        
+        // DOM元素
+        const numPairsInput = document.getElementById('num-pairs');
+        const generateBtn = document.getElementById('generate-btn');
+        const randomBtn = document.getElementById('random-btn');
+        const preferenceTables = document.getElementById('preference-tables');
+        const runAlgorithmBtn = document.getElementById('run-algorithm');
+        const resetBtn = document.getElementById('reset-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const resultDisplay = document.getElementById('result-display');
+        const stepByStep = document.getElementById('step-by-step');
+        
+        // 生成偏好表格
+        function generatePreferenceTables() {
+            numPairs = parseInt(numPairsInput.value);
+            if (numPairs < 2) numPairs = 2;
+            if (numPairs > 10) numPairs = 10;
+            
+            // 生成男性和女性名称
+            males = [];
+            females = [];
+            
+            // 使用更生动的名称
+            const maleNames = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十', '郑十一', '王十二'];
+            const femaleNames = ['小红', '小芳', '小丽', '小美', '小玲', '小娟', '小娜', '小倩', '小婷', '小雅'];
+            
+            for (let i = 0; i < numPairs; i++) {
+                males.push(maleNames[i] || `男性${i+1}`);
+                females.push(femaleNames[i] || `女性${i+1}`);
+            }
+            
+            // 生成空的偏好对象
+            malePreferences = {};
+            femalePreferences = {};
+            
+            males.forEach(male => {
+                malePreferences[male] = Array(numPairs).fill('');
+            });
+            
+            females.forEach(female => {
+                femalePreferences[female] = Array(numPairs).fill('');
+            });
+            
+            // 生成表格HTML
+            let tablesHTML = `
+                <h3>男性偏好（从最喜欢到最不喜欢）</h3>
+                <table class="preference-table">
+                    <tr>
+                        <th>男性</th>
+            `;
+            
+            for (let i = 1; i <= numPairs; i++) {
+                tablesHTML += `<th>第${i}选择</th>`;
+            }
+            
+            tablesHTML += `</tr>`;
+            
+            males.forEach(male => {
+                tablesHTML += `<tr><td>${male}</td>`;
+                for (let i = 0; i < numPairs; i++) {
+                    tablesHTML += `
+                        <td>
+                            <select class="male-pref" data-male="${male}" data-pref-index="${i}">
+                                <option value="">--选择--</option>
+                    `;
+                    
+                    females.forEach(female => {
+                        tablesHTML += `<option value="${female}">${female}</option>`;
+                    });
+                    
+                    tablesHTML += `</select></td>`;
+                }
+                tablesHTML += `</tr>`;
+            });
+            
+            tablesHTML += `</table>`;
+            
+            tablesHTML += `
+                <h3>女性偏好（从最喜欢到最不喜欢）</h3>
+                <table class="preference-table">
+                    <tr>
+                        <th>女性</th>
+            `;
+            
+            for (let i = 1; i <= numPairs; i++) {
+                tablesHTML += `<th>第${i}选择</th>`;
+            }
+            
+            tablesHTML += `</tr>`;
+            
+            females.forEach(female => {
+                tablesHTML += `<tr><td>${female}</td>`;
+                for (let i = 0; i < numPairs; i++) {
+                    tablesHTML += `
+                        <td>
+                            <select class="female-pref" data-female="${female}" data-pref-index="${i}">
+                                <option value="">--选择--</option>
+                    `;
+                    
+                    males.forEach(male => {
+                        tablesHTML += `<option value="${male}">${male}</option>`;
+                    });
+                    
+                    tablesHTML += `</select></td>`;
+                }
+                tablesHTML += `</tr>`;
+            });
+            
+            tablesHTML += `</table>`;
+            
+            preferenceTables.innerHTML = tablesHTML;
+            
+            // 添加事件监听器
+            document.querySelectorAll('.male-pref').forEach(select => {
+                select.addEventListener('change', updatePreferences);
+            });
+            
+            document.querySelectorAll('.female-pref').forEach(select => {
+                select.addEventListener('change', updatePreferences);
+            });
+            
+            // 更新偏好数据
+            updatePreferences();
+        }
+        
+        // 随机生成偏好
+        function generateRandomPreferences() {
+            // 为每个男性生成随机的偏好列表
+            males.forEach(male => {
+                // 创建女性列表的副本并打乱顺序
+                const shuffledFemales = [...females].sort(() => Math.random() - 0.5);
+                malePreferences[male] = shuffledFemales;
+                
+                // 更新下拉菜单选择
+                for (let i = 0; i < numPairs; i++) {
+                    const select = document.querySelector(`.male-pref[data-male="${male}"][data-pref-index="${i}"]`);
+                    if (select) {
+                        select.value = shuffledFemales[i];
+                    }
+                }
+            });
+            
+            // 为每个女性生成随机的偏好列表
+            females.forEach(female => {
+                // 创建男性列表的副本并打乱顺序
+                const shuffledMales = [...males].sort(() => Math.random() - 0.5);
+                femalePreferences[female] = shuffledMales;
+                
+                // 更新下拉菜单选择
+                for (let i = 0; i < numPairs; i++) {
+                    const select = document.querySelector(`.female-pref[data-female="${female}"][data-pref-index="${i}"]`);
+                    if (select) {
+                        select.value = shuffledMales[i];
+                    }
+                }
+            });
+            
+            // 更新偏好数据
+            updatePreferences();
+        }
+        
+        // 更新偏好数据
+        function updatePreferences() {
+            // 更新男性偏好
+            document.querySelectorAll('.male-pref').forEach(select => {
+                const male = select.dataset.male;
+                const prefIndex = parseInt(select.dataset.prefIndex);
+                
+                if (!malePreferences[male]) {
+                    malePreferences[male] = Array(numPairs).fill('');
+                }
+                
+                malePreferences[male][prefIndex] = select.value;
+            });
+            
+            // 更新女性偏好
+            document.querySelectorAll('.female-pref').forEach(select => {
+                const female = select.dataset.female;
+                const prefIndex = parseInt(select.dataset.prefIndex);
+                
+                if (!femalePreferences[female]) {
+                    femalePreferences[female] = Array(numPairs).fill('');
+                }
+                
+                femalePreferences[female][prefIndex] = select.value;
+            });
+        }
+        
+        // 运行Gale-Shapley算法
+        function runAlgorithm() {
+            // 验证数据完整性
+            if (!validatePreferences()) {
+                alert("请确保所有偏好都已选择！");
+                return;
+            }
+            
+            // 验证偏好是否重复
+            if (!validateNoDuplicatePreferences()) {
+                alert("请确保每个参与者的偏好列表中不包含重复的选项！");
+                return;
+            }
+            
+            // 初始化算法状态
+            const freeMales = [...males];
+            const engagements = {};
+            const nextProposalIndex = {};
+            const steps = [];
+            
+            // 初始化每个男性的下一个求婚索引
+            males.forEach(male => {
+                nextProposalIndex[male] = 0;
+            });
+            
+            // 初始化女性当前配对
+            females.forEach(female => {
+                engagements[female] = null;
+            });
+            
+            // 算法主循环
+            while (freeMales.length > 0) {
+                const currentMale = freeMales[0];
+                const nextPrefIndex = nextProposalIndex[currentMale];
+                
+                // 如果男性已经向所有女性求过婚，理论上不会发生
+                if (nextPrefIndex >= females.length) {
+                    freeMales.shift();
+                    continue;
+                }
+                
+                const nextFemale = malePreferences[currentMale][nextPrefIndex];
+                nextProposalIndex[currentMale]++;
+                
+                // 记录当前步骤
+                steps.push({
+                    male: currentMale,
+                    female: nextFemale,
+                    status: engagements[nextFemale] === null ? "接受" : "比较"
+                });
+                
+                // 如果女性目前没有配对
+                if (engagements[nextFemale] === null) {
+                    engagements[nextFemale] = currentMale;
+                    freeMales.shift();
+                    
+                    steps[steps.length-1].result = `<span class="person female">${nextFemale}</span> 接受了 <span class="person male">${currentMale}</span> 的求婚`;
+                } else {
+                    // 女性已经有配对，需要比较
+                    const currentFiance = engagements[nextFemale];
+                    const currentFianceIndex = femalePreferences[nextFemale].indexOf(currentFiance);
+                    const newMaleIndex = femalePreferences[nextFemale].indexOf(currentMale);
+                    
+                    // 如果女性更喜欢新的求婚者
+                    if (newMaleIndex < currentFianceIndex) {
+                        engagements[nextFemale] = currentMale;
+                        freeMales.shift();
+                        freeMales.push(currentFiance); // 原来的配对者变为自由
+                        steps[steps.length-1].result = `<span class="person female">${nextFemale}</span> 拒绝了 <span class="person male">${currentFiance}</span>，接受了 <span class="person male">${currentMale}</span> 的求婚`;
+                    } else {
+                        // 女性拒绝新的求婚者
+                        steps[steps.length-1].result = `<span class="person female">${nextFemale}</span> 拒绝了 <span class="person male">${currentMale}</span> 的求婚，保持与 <span class="person male">${currentFiance}</span> 的配对`;
+                    }
+                }
+            }
+            
+            // 显示结果
+            displayResults(engagements, steps);
+        }
+        
+        // 验证偏好数据是否完整
+        function validatePreferences() {
+            for (const male of males) {
+                for (let i = 0; i < numPairs; i++) {
+                    if (!malePreferences[male] || !malePreferences[male][i]) {
+                        return false;
+                    }
+                }
+            }
+            
+            for (const female of females) {
+                for (let i = 0; i < numPairs; i++) {
+                    if (!femalePreferences[female] || !femalePreferences[female][i]) {
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+        
+        // 验证偏好是否重复
+        function validateNoDuplicatePreferences() {
+            for (const male of males) {
+                const preferences = malePreferences[male];
+                const set = new Set(preferences);
+                if (set.size !== preferences.length) {
+                    return false;
+                }
+            }
+            
+            for (const female of females) {
+                const preferences = femalePreferences[female];
+                const set = new Set(preferences);
+                if (set.size !== preferences.length) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        // 显示匹配结果
+        function displayResults(engagements, steps) {
+            let resultHTML = "<h3>稳定匹配结果</h3>";
+            
+            // 按男性排序显示结果
+            const sortedMales = [...males].sort();
+            
+            sortedMales.forEach(male => {
+                // 找到与该男性配对的女性
+                let femaleMatch = null;
+                for (const female in engagements) {
+                    if (engagements[female] === male) {
+                        femaleMatch = female;
+                        break;
+                    }
+                }
+                
+                if (femaleMatch) {
+                    resultHTML += `
+                        <div class="matching-pair">
+                            <span class="person male">${male}</span>
+                            <span>⇌ 配对 ⇌</span>
+                            <span class="person female">${femaleMatch}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            resultDisplay.innerHTML = resultHTML;
+            
+            // 显示算法步骤
+            let stepsHTML = "<h3>算法执行步骤</h3>";
+            
+            if (steps.length === 0) {
+                stepsHTML += "<p>没有执行步骤。</p>";
+            } else {
+                steps.forEach((step, index) => {
+                    stepsHTML += `
+                        <div class="step ${index === steps.length-1 ? 'active' : ''}">
+                            <p><strong>步骤 ${index+1}:</strong> 
+                            <span class="person male">${step.male}</span> 向 
+                            <span class="person female">${step.female}</span> 求婚 → 
+                            ${step.result}</p>
+                        </div>
+                    `;
+                });
+            }
+            
+            stepByStep.innerHTML = stepsHTML;
+            
+            // 滚动到最后一步
+            stepByStep.scrollTop = stepByStep.scrollHeight;
+            
+            // 保存游戏记录到本地存储
+            saveGameRecord(engagements, steps.length);
+        }
+        
+        // 保存游戏记录
+        function saveGameRecord(engagements, stepsCount) {
+            // 获取当前用户
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) {
+                // 初始化游戏记录
+                if (!user.gameRecords) {
+                    user.gameRecords = [];
+                }
+                
+                // 创建新记录
+                const record = {
+                    game: 'matching',
+                    date: new Date().toISOString(),
+                    numPairs: numPairs,
+                    steps: stepsCount,
+                    matches: Object.entries(engagements).map(([female, male]) => ({ male, female }))
+                };
+                
+                // 添加到记录列表
+                user.gameRecords.push(record);
+                
+                // 更新积分（每次成功匹配获得积分）
+                user.points = (user.points || 0) + 10;
+                
+                // 保存回本地存储
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                // 更新用户列表中的用户数据
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const userIndex = users.findIndex(u => u.username === user.username);
+                if (userIndex !== -1) {
+                    users[userIndex] = user;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+                
+                // 更新导航条积分显示
+                updateAuthUI();
+            }
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            males = [];
+            females = [];
+            malePreferences = {};
+            femalePreferences = {};
+            resultDisplay.innerHTML = "<p>运行算法后，结果将显示在这里。</p>";
+            stepByStep.innerHTML = "<p>算法步骤将在这里显示。</p>";
+            generatePreferenceTables();
+        }
+        
+        // 清空游戏
+        function clearGame() {
+            // 清空所有选择
+            document.querySelectorAll('.male-pref, .female-pref').forEach(select => {
+                select.value = '';
+            });
+            
+            // 清空偏好数据
+            males.forEach(male => {
+                malePreferences[male] = Array(numPairs).fill('');
+            });
+            
+            females.forEach(female => {
+                femalePreferences[female] = Array(numPairs).fill('');
+            });
+            
+            // 清空结果
+            resultDisplay.innerHTML = "<p>已清空所有选择，请重新设置偏好。</p>";
+            stepByStep.innerHTML = "<p>算法步骤将在这里显示。</p>";
+        }
+        
+        // 事件监听器
+        generateBtn.addEventListener('click', generatePreferenceTables);
+        randomBtn.addEventListener('click', generateRandomPreferences);
+        runAlgorithmBtn.addEventListener('click', runAlgorithm);
+        resetBtn.addEventListener('click', resetGame);
+        clearBtn.addEventListener('click', clearGame);
+        
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            // 初始化导航条
+            updateAuthUI();
+            
+            // 初始化游戏
+            generatePreferenceTables();
+            
+            // 添加一些初始示例数据
+            setTimeout(() => {
+                generateRandomPreferences();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

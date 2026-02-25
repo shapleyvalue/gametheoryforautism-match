@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 博弈游戏平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a4f8c 0%, #0a2e5c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .login-header {
+            background: #1a3a5f;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .login-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #ffd700;
+        }
+        
+        .login-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #f0f0f0;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #1a4f8c;
+        }
+        
+        .form-container {
+            padding: 30px 25px;
+        }
+        
+        .form {
+            display: none;
+        }
+        
+        .form.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #1a4f8c;
+        }
+        
+        .error {
+            color: #ff4757;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #1a4f8c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #153a6b;
+        }
+        
+        .guest-btn {
+            width: 100%;
+            padding: 10px;
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        
+        .guest-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .success {
+            background: #2ed573;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .login-message {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .back-to-home {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-to-home a {
+            color: #1a4f8c;
+            text-decoration: none;
+        }
+        
+        .back-to-home a:hover {
+            text-decoration: underline;
+        }
+        
+        .demo-info {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- 头部 -->
+        <div class="login-header">
+            <h1>博弈游戏平台</h1>
+            <p>登录体验策略与决策的精彩世界</p>
+        </div>
+        
+        <!-- 标签页 -->
+        <div class="tabs">
+            <button class="tab active" data-tab="login">登录</button>
+            <button class="tab" data-tab="register">注册</button>
+        </div>
+        
+        <!-- 成功消息 -->
+        <div class="success" id="success-msg"></div>
+        
+        <!-- 表单容器 -->
+        <div class="form-container">
+            <!-- 登录表单 -->
+            <form class="form active" id="login-form">
+                <div class="input-group">
+                    <label for="login-user">用户名</label>
+                    <input type="text" id="login-user" placeholder="请输入用户名" required>
+                    <div class="error" id="login-user-error"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="login-pass">密码</label>
+                    <input type="password" id="login-pass" placeholder="请输入密码" required>
+                    <div class="error" id="login-pass-error"></div>
+                </div>
+                
+                <button type="submit" class="btn">登录</button>
+                <button type="button" class="guest-btn" id="guest-btn">游客体验</button>
+                
+                <div class="demo-info">
+                    <p><strong>测试账号：</strong></p>
+                    <p>用户名: demo | 密码: 123456</p>
+                    <p>用户名: player1 | 密码: 111111</p>
+                </div>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form class="form" id="register-form">
+                <div class="input-group">
+                    <label for="reg-user">用户名</label>
+                    <input type="text" id="reg-user" placeholder="3-10位字符" required>
+                    <div class="error" id="reg-user-error"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="reg-email">邮箱</label>
+                    <input type="email" id="reg-email" placeholder="请输入邮箱" required>
+                    <div class="error" id="reg-email-error"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="reg-pass">密码</label>
+                    <input type="password" id="reg-pass" placeholder="6-12位字符" required>
+                    <div class="error" id="reg-pass-error"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="reg-pass2">确认密码</label>
+                    <input type="password" id="reg-pass2" placeholder="请再次输入密码" required>
+                    <div class="error" id="reg-pass2-error"></div>
+                </div>
+                
+                <button type="submit" class="btn">注册</button>
+            </form>
+            
+            <div class="back-to-home">
+                <a href="index.html">← 返回首页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换标签页
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // 更新标签页
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // 更新表单
+                document.querySelectorAll('.form').forEach(form => form.classList.remove('active'));
+                document.getElementById(`${tabId}-form`).classList.add('active');
+                
+                // 隐藏成功消息
+                document.getElementById('success-msg').style.display = 'none';
+            });
+        });
+        
+        // 显示成功消息
+        function showSuccess(msg) {
+            const successDiv = document.getElementById('success-msg');
+            successDiv.textContent = msg;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 显示错误
+        function showError(field, msg) {
+            const errorDiv = document.getElementById(field);
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+        
+        // 隐藏所有错误
+        function hideErrors() {
+            document.querySelectorAll('.error').forEach(error => {
+                error.style.display = 'none';
+            });
+        }
+        
+        // 获取所有用户
+        function getAllUsers() {
+            return JSON.parse(localStorage.getItem('users') || '[]');
+        }
+        
+        // 保存用户
+        function saveUser(username, email, password) {
+            const users = getAllUsers();
+            users.push({
+                username: username,
+                email: email,
+                password: password,
+                points: 0,
+                gameRecords: []
+            });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        // 验证用户
+        function validateUser(username, password) {
+            const users = getAllUsers();
+            return users.find(user => user.username === username && user.password === password);
+        }
+        
+        // 用户名是否已存在
+        function userExists(username) {
+            const users = getAllUsers();
+            return users.some(user => user.username === username);
+        }
+        
+        // 邮箱是否已存在
+        function emailExists(email) {
+            const users = getAllUsers();
+            return users.some(user => user.email === email);
+        }
+        
+        // 登录成功后跳转
+        function loginSuccess(username, isGuest = false) {
+            if (!isGuest) {
+                const user = validateUser(username, document.getElementById('login-pass').value);
+                if (user) {
+                    // 保存当前用户信息
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                }
+            } else {
+                // 游客登录
+                const guestUser = {
+                    username: '游客玩家',
+                    email: '',
+                    points: 0,
+                    isGuest: true
+                };
+                localStorage.setItem('currentUser', JSON.stringify(guestUser));
+            }
+            
+            // 显示成功消息
+            showSuccess('登录成功！正在跳转到首页...');
+            
+            // 延迟跳转到首页
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+        
+        // 登录
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideErrors();
+            
+            const username = document.getElementById('login-user').value.trim();
+            const password = document.getElementById('login-pass').value;
+            
+            if (!username) {
+                showError('login-user-error', '请输入用户名');
+                return;
+            }
+            
+            if (!password) {
+                showError('login-pass-error', '请输入密码');
+                return;
+            }
+            
+            // 检查测试账号
+            if (username === 'demo' && password === '123456') {
+                const demoUser = {
+                    username: 'demo',
+                    email: 'demo@example.com',
+                    points: 100,
+                    gameRecords: []
+                };
+                localStorage.setItem('currentUser', JSON.stringify(demoUser));
+                showSuccess('登录成功！正在跳转到首页...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                return;
+            }
+            
+            // 检查测试账号2
+            if (username === 'player1' && password === '111111') {
+                const playerUser = {
+                    username: 'player1',
+                    email: 'player1@example.com',
+                    points: 50,
+                    gameRecords: []
+                };
+                localStorage.setItem('currentUser', JSON.stringify(playerUser));
+                showSuccess('登录成功！正在跳转到首页...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                return;
+            }
+            
+            // 检查用户
+            if (validateUser(username, password)) {
+                loginSuccess(username);
+            } else {
+                showError('login-pass-error', '用户名或密码错误');
+            }
+        });
+        
+        // 注册
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideErrors();
+            
+            const username = document.getElementById('reg-user').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-pass').value;
+            const password2 = document.getElementById('reg-pass2').value;
+            
+            // 验证用户名
+            if (!username) {
+                showError('reg-user-error', '请输入用户名');
+                return;
+            }
+            
+            if (username.length < 3 || username.length > 10) {
+                showError('reg-user-error', '用户名需3-10位');
+                return;
+            }
+            
+            if (userExists(username)) {
+                showError('reg-user-error', '用户名已存在');
+                return;
+            }
+            
+            // 验证邮箱
+            if (!email) {
+                showError('reg-email-error', '请输入邮箱');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('reg-email-error', '邮箱格式不正确');
+                return;
+            }
+            
+            if (emailExists(email)) {
+                showError('reg-email-error', '邮箱已被注册');
+                return;
+            }
+            
+            // 验证密码
+            if (!password) {
+                showError('reg-pass-error', '请输入密码');
+                return;
+            }
+            
+            if (password.length < 6 || password.length > 12) {
+                showError('reg-pass-error', '密码需6-12位');
+                return;
+            }
+            
+            if (password !== password2) {
+                showError('reg-pass2-error', '两次密码不一致');
+                return;
+            }
+            
+            // 保存用户
+            saveUser(username, email, password);
+            
+            // 显示成功消息
+            showSuccess('注册成功！正在登录...');
+            
+            // 自动登录
+            setTimeout(() => {
+                const newUser = {
+                    username: username,
+                    email: email,
+                    password: password,
+                    points: 0,
+                    gameRecords: []
+                };
+                localStorage.setItem('currentUser', JSON.stringify(newUser));
+                showSuccess('登录成功！正在跳转到首页...');
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }, 1000);
+        });
+        
+        // 游客登录
+        document.getElementById('guest-btn').addEventListener('click', function() {
+            const guestUser = {
+                username: '游客玩家',
+                email: '',
+                points: 0,
+                isGuest: true
+            };
+            localStorage.setItem('currentUser', JSON.stringify(guestUser));
+            
+            showSuccess('游客登录成功！正在跳转到首页...');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        });
+        
+        // 页面加载时检查是否已登录
+        window.addEventListener('load', function() {
+            // 初始化默认用户（如果没有的话）
+            const users = getAllUsers();
+            if (users.length === 0) {
+                const defaultUsers = [
+                    {
+                        username: 'demo',
+                        email: 'demo@example.com',
+                        password: '123456',
+                        points: 100,
+                        gameRecords: []
+                    },
+                    {
+                        username: 'player1',
+                        email: 'player1@example.com',
+                        password: '111111',
+                        points: 50,
+                        gameRecords: []
+                    }
+                ];
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+            }
+            
+            // 检查是否已登录，如果已登录则直接跳转到首页
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || null);
+            if (currentUser && !currentUser.isGuest) {
+                // 如果当前用户不是游客，自动跳转到首页
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>
